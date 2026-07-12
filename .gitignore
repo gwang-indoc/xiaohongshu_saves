@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.idea/
+.venv/
+venv/
+
+# 登录会话数据（含 cookies，切勿提交）
+browser_data/
+
+# 默认导出目录
+vault/
+output/
