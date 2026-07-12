@@ -15,11 +15,12 @@ class Config:
     index_dir: str = "_index"
     download_images: bool = True
     download_videos: bool = False
-    delay_range: list = field(default_factory=lambda: [2, 5])
+    delay_range: list = field(default_factory=lambda: [5, 10])
     headless: bool = False
     browser_data_dir: str = "./browser_data"
     max_notes: int = 0
     max_comments: int = 500
+    rate_limit_wait_minutes: float = 30
 
     @property
     def attachments_path(self) -> str:

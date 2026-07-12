@@ -3,7 +3,9 @@ from __future__ import annotations
 import argparse
 import os
 import sys
-from datetime import datetime
+import time
+from datetime import datetime, timedelta
+from urllib.parse import unquote
 
 from . import __version__, browser, exporter, scraper
 from .config import load_config
@@ -25,6 +27,28 @@ def cmd_login(cfg) -> int:
             return 0
         print("❌ 登录超时，请重新运行 login。")
         return 1
+
+
+def _is_rate_limited(url: str) -> bool:
+    """判断当前页面是否为小红书"访问频繁"限流错误页。"""
+    u = unquote(url)
+    return "error_code=300013" in u or "访问频繁" in u
+
+
+def _wait_out_rate_limit(minutes: float, attempt: int) -> None:
+    resume = datetime.now() + timedelta(minutes=minutes)
+    print(
+        f"\n⏳ 触发小红书频率限制（访问频繁）。等待 {minutes:g} 分钟后自动重试"
+        f"（第 {attempt} 次等待，预计 {resume:%H:%M} 继续）……"
+    )
+    remaining = int(minutes * 60)
+    while remaining > 0:
+        chunk = min(60, remaining)
+        time.sleep(chunk)
+        remaining -= chunk
+        if remaining > 0:
+            print(f"\r   剩余约 {(remaining + 59) // 60} 分钟…", end="", flush=True)
+    print("\r   等待结束，继续抓取。      ")
 
 
 def cmd_sync(cfg, full: bool, limit: int) -> int:
@@ -88,6 +112,15 @@ def cmd_sync(cfg, full: bool, limit: int) -> int:
             print(f"[{i}/{len(todo)}] 抓取 {note_id} …", end=" ", flush=True)
             try:
                 note = scraper.fetch_note_detail(page, note_id, url, cfg.max_comments)
+                rate_limit_waits = 0
+                while not note and _is_rate_limited(page.url) and rate_limit_waits < 3:
+                    rate_limit_waits += 1
+                    _wait_out_rate_limit(cfg.rate_limit_wait_minutes, rate_limit_waits)
+                    note = scraper.fetch_note_detail(page, note_id, url, cfg.max_comments)
+                if not note and _is_rate_limited(page.url):
+                    print("❌ 多次等待后仍被限流，本次同步提前结束（进度已保存，稍后再运行 sync 继续）。")
+                    failed += 1
+                    break
                 if not note and any(k in page.url for k in ("captcha", "verify", "login")):
                     input(
                         f"\n⚠️ 页面跳转到了 {page.url}\n"

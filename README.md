@@ -88,7 +88,8 @@ output_dir: "/Users/gwang/Documents/MyVault/小红书收藏"
 | `download_images` | `true` | 是否下载图片到本地 |
 | `download_videos` | `false` | 是否下载视频文件（可能较大） |
 | `max_comments` | `500` | 每篇最多收录的评论数（含楼中楼），`0` 关闭 |
-| `delay_range` | `[2, 5]` | 每篇笔记之间的随机等待秒数 |
+| `delay_range` | `[5, 10]` | 每篇笔记之间的随机等待秒数 |
+| `rate_limit_wait_minutes` | `30` | 触发"访问频繁"限流时自动等待的分钟数 |
 | `headless` | `false` | 是否无头模式（建议保持 `false`，显示浏览器窗口） |
 | `browser_data_dir` | `./browser_data` | 登录会话保存目录 |
 | `max_notes` | `0` | 单次同步的新笔记上限，`0` 不限制 |
@@ -187,5 +188,6 @@ SORT published DESC
 > `browser_data/` 保存着你的登录会话（cookies），已加入 `.gitignore`，**切勿提交到 git 或分享给他人**。
 
 - 小红书风控较严：建议保持 `headless: false`（显示浏览器窗口），不要把抓取间隔调得太短；收藏很多时可用 `--limit` 分多次同步；
+- 触发「访问频繁」限流时会自动等待 30 分钟再重试（可通过 `rate_limit_wait_minutes` 调整），连续 3 次等待仍失败则保存进度、结束本次同步；
 - 某篇笔记抓取失败（已被删除、触发验证码等）会自动跳过，下次 `sync` 时自动重试；
 - 本工具仅用于**备份你自己账号**的收藏内容，请勿用于批量采集他人数据。

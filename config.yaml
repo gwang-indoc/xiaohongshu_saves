@@ -17,7 +17,7 @@ download_images: true
 download_videos: false
 
 # 每篇笔记抓取之间的随机等待秒数范围 [最小, 最大]，用于降低风控风险
-delay_range: [2, 5]
+delay_range: [5, 10]
 
 # 浏览器是否无头模式。小红书对无头浏览器风控较严，建议保持 false（显示浏览器窗口）
 headless: false
@@ -31,3 +31,6 @@ max_notes: 0
 # 每篇笔记最多收录的评论条数（含楼中楼回复，自动滚动加载并展开全部回复），0 表示不抓取评论
 # 这是防止热门笔记评论过多的保护上限，一般笔记都能完整收录
 max_comments: 500
+
+# 触发小红书"访问频繁"限流时，等待多少分钟后自动重试（最多连续等 3 次，仍失败则结束本次同步）
+rate_limit_wait_minutes: 30
