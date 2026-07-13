@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 import re
 from datetime import datetime
+from urllib.parse import quote
 
 import yaml
 
@@ -189,7 +190,8 @@ def write_index(output_dir: str, index_dir: str, updated_at: str) -> str:
         f"共 {len(notes)} 篇，按文件名排序。最后更新：{updated_at}",
         "",
     ]
-    lines += [f"- [[{name}]]" for name in notes]
+    # 标准 Markdown 相对链接（路径做 URL 编码），在 Obsidian、IDE、GitHub 中都可点击跳转
+    lines += [f"- [{name}]({quote(f'../{name}.md')})" for name in notes]
     lines.append("")
     path = os.path.join(target_dir, "index.md")
     with open(path, "w", encoding="utf-8") as f:
